@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#ffe5ef">
+<title>Для тебя ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Manrope,Arial,sans-serif;color:#743b55;background:radial-gradient(circle at 50% 20%,#fff8fb,#ffe3ee 58%,#f8c9dc);overflow-x:hidden}
+main{max-width:760px;margin:auto;padding:28px 18px 50px;text-align:center;position:relative}
+h1{font-size:clamp(28px,7vw,46px);margin:18px 0 8px;color:#bd527d}
+.sub{font-size:14px;opacity:.8;margin:0 auto 20px;max-width:520px}
+button{border:0;border-radius:999px;padding:13px 20px;background:#d96b98;color:white;font:700 14px Manrope;box-shadow:0 8px 22px #d96b9840}
+#heart{width:min(94vw,600px);height:min(94vw,600px);max-height:600px;margin:12px auto;position:relative}
+.word{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;color:#c04d7b;text-shadow:0 1px 9px #fff;font-size:clamp(9px,2.1vw,14px);animation:appear .65s ease-out both,glow 2.8s ease-in-out infinite alternate}
+@keyframes appear{from{opacity:0;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes glow{from{opacity:.62;filter:drop-shadow(0 0 1px #fff)}to{opacity:1;filter:drop-shadow(0 0 7px #fff)}}
+.floating{position:fixed;bottom:-30px;color:#e58aad;pointer-events:none;animation:rise linear forwards;z-index:0}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 18px}
+.note{font-size:12px;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+<h1>Для самой любимой ❤️</h1>
+<p class="sub">Сколько бы языков ни существовало, на каждом из них я хочу сказать тебе одно и то же.</p>
+<div class="controls"><button id="musicBtn">♫ Включить нашу музыку</button></div>
+<audio id="music" src="music.mp3" loop preload="none"></audio>
+<div id="heart" aria-label="Слова любви в форме сердца"></div>
+<p class="note">Одно чувство. Тысячи языков. И всё это — для тебя.</p>
+</main>
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+
+const words=[
+"Я тебя люблю",
+"I love you",
+"Je t’aime",
+"Te amo",
+"Ich liebe dich",
+"Ti amo",
+"愛してる",
+"사랑해",
+"Я кохаю тебе",
+"Seni seviyorum",
+"Eu te amo",
+"أحبك",
+"אני אוהב אותך",
+"我爱你",
+"Ik hou van jou",
+"Kocham cię",
+"Mahal kita",
+"Te quiero",
+"Aš tave myliu",
+"Jeg elsker deg",
+"Jag älskar dig",
+"Σ’ αγαπώ",
+"Minä rakastan sinua",
+"Обичам те",
+"Volim te",
+"אני אוהבת אותך",
+"T’estimo",
+"Te iubesc",
+"Szeretlek",
+"Ljubim te",
+"Milujem ťa",
+"Miluji tě",
+"Я тебе кохаю",
+"Я цябе кахаю",
+"Мен сені сүйемін",
+"Мен сени сүйөм",
+"Мин сине яратам",
+"Ман туро дӯст медорам",
+"Ես քեզ սիրում եմ",
+"მე შენ მიყვარხარ",
+"Të dua",
+"Amo-te",
+"Ik hou van je",
+"Ek is lief vir jou",
+"Mi amas vin",
+"Es tevi mīlu",
+"Ma armastan sind",
+"Rakastan sinua",
+"Ég elska þig",
+"Jeg elsker dig",
+"Te iubesc mult",
+"Amo você",
+"Eu gosto de ti",
+"Я тебя обожаю",
+"I love you so much",
+"Je t’adore",
+"Te quiero mucho",
+"Ti amo tanto",
+"Ich hab dich lieb",
+"愛しています",
+"사랑합니다",
+"我愛你",
+"我喜欢你",
+"ฉันรักคุณ",
+"ผมรักคุณ",
+"Anh yêu em",
+"Em yêu anh",
+"Aku cinta kamu",
+"Saya cinta padamu",
+"Aku tresna karo kowe",
+"Palangga ta ka",
+"Gihigugma tika",
+"Aroha ahau ki a koe",
+"Ou te alofa ia te oe",
+"Aloha wau iā ʻoe",
+"Ninakupenda",
+"Nakupenda",
+"Ngiyakuthanda",
+"Ke a go rata",
+"Mo nifẹ rẹ",
+"A hụrụ m gị n’anya",
+"Ndagukunda",
+"Nkwagala",
+"Mwen renmen ou",
+"Maite zaitut",
+"Rwy’n dy garu di",
+"Tha gaol agam ort",
+"Taim i lavem yu",
+"Mi ta stim",
+"Inħobbok",
+"Te dua",
+"أحبك كثيرًا",
+"אני אוהב אותך מאוד",
+"मैं तुमसे प्यार करता हूँ",
+"আমি তোমাকে ভালোবাসি",
+"நான் உன்னை காதலிக்கிறேன்",
+"నేను నిన్ను ప్రేమిస్తున్నాను",
+"ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ",
+"ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു",
+"میں تم سے محبت کرتا ہوں"
+];
+const shortWords=[
+"люблю",
+"love",
+"amour",
+"amor",
+"liebe",
+"amore",
+"愛",
+"사랑",
+"люблю",
+"amo",
+"люблю",
+"love",
+"amour",
+"amor",
+"愛してる",
+"愛",
+"사랑해",
+"amo",
+"te amo",
+"люблю",
+"lieben",
+"люблю",
+"愛",
+"love",
+"amore",
+"amor",
+"люблю",
+"amo",
+"love",
+"愛"
+];
+const holder=document.getElementById('heart');
+holder.innerHTML='';
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+const mobile=window.matchMedia('(max-width:560px)').matches;
+const fontSize=mobile?9.5:12;
+ctx.font=`700 ${fontSize}px Manrope, Arial, sans-serif`;
+
+// A proper heart outline: two rounded upper lobes, a deep center cleft,
+// curved sides, and one sharp bottom point.
+const path=[
+ ["M",300,110],
+ ["C",250,25,140,20,65,75],
+ ["C",0,130,30,330,300,565],
+ ["C",570,330,600,130,535,75],
+ ["C",460,20,350,25,300,110],
+ ["Z"]
+];
+const outline=[];
+function cubic(a,b,c,d,t){
+ const u=1-t;
+ return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d;
+}
+let current=[300,110];
+for(const seg of path){
+ if(seg[0]==="M"){current=[seg[1],seg[2]];outline.push(current);continue;}
+ if(seg[0]==="C"){
+  const p0=current,p1=[seg[1],seg[2]],p2=[seg[3],seg[4]],p3=[seg[5],seg[6]];
+  for(let k=1;k<=90;k++){
+   const t=k/90;
+   outline.push([cubic(p0[0],p1[0],p2[0],p3[0],t),cubic(p0[1],p1[1],p2[1],p3[1],t)]);
+  }
+  current=p3;
+ }
+}
+function spansAt(y){
+ const xs=[];
+ for(let i=0;i<outline.length-1;i++){
+  const a=outline[i],b=outline[i+1];
+  if((a[1]<=y&&b[1]>y)||(b[1]<=y&&a[1]>y)){
+   xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]));
+  }
+ }
+ xs.sort((a,b)=>a-b);
+ const spans=[];
+ for(let i=0;i+1<xs.length;i+=2){
+  if(xs[i+1]-xs[i]>20)spans.push([xs[i],xs[i+1]]);
+ }
+ return spans;
+}
+let pending=words.slice(), shortIndex=0, step=0;
+const rowYs=[];
+for(let y=43;y<=548;y+=15.3)rowYs.push(y);
+
+function takeThatFits(maxWidth){
+ let best=-1,bestWidth=Infinity;
+ for(let i=0;i<pending.length;i++){
+  const w=ctx.measureText(pending[i]).width;
+  if(w<=maxWidth && w<bestWidth){best=i;bestWidth=w;}
+ }
+ if(best<0)return null;
+ const word=pending.splice(best,1)[0];
+ return {word,width:bestWidth};
+}
+function addLine(span,y){
+ const left=span[0]+7,right=span[1]-7;
+ const width=right-left;
+ if(width<24)return;
+ const items=[];let used=0;const gap=mobile?4.5:6;
+ let guard=0;
+ while(guard++<20){
+  const next=takeThatFits(width-used-(items.length?gap:0));
+  if(!next)break;
+  items.push(next);used+=next.width+(items.length>1?gap:0);
+  if(used>width*.94)break;
+ }
+ // If the row is too narrow for a full sentence, place a short love word.
+ if(!items.length){
+  const candidate=short[shortIndex++%short.length];
+  const w=ctx.measureText(candidate).width;
+  if(w<=width){items.push({word:candidate,width:w});used=w;}
+ }
+ if(!items.length)return;
+ const total=items.reduce((s,v)=>s+v.width,0)+gap*(items.length-1);
+ let x=left+(width-total)/2;
+ for(const item of items){
+  const el=document.createElement('span');
+  el.className='word';el.textContent=item.word;
+  el.style.left=((x+item.width/2)/600*100)+'%';
+  el.style.top=(y/600*100)+'%';
+  el.style.fontSize=fontSize+'px';
+  el.style.animationDelay=(step*.085)+'s';
+  holder.appendChild(el);
+  x+=item.width+gap;step++;
+ }
+}
+for(const y of rowYs){
+ const spans=spansAt(y);
+ for(const span of spans)addLine(span,y);
+}
+// Use short expressions to fill any remaining small gaps/rows, without
+// ever letting a phrase cross the heart outline.
+for(let y=55;pending.length&&y<550;y+=15.3){
+ const spans=spansAt(y);
+ for(const span of spans){
+  if(!pending.length)break;
+  addLine(span,y);
+ }
+}
+const audio=document.getElementById('music'),btn=document.getElementById('musicBtn');
+btn.addEventListener('click',async()=>{try{if(audio.paused){await audio.play();btn.textContent='Ⅱ Поставить музыку на паузу';}else{audio.pause();btn.textContent='♫ Включить нашу музыку';}}catch(e){btn.textContent='Не удалось включить музыку';}});
+function floatHeart(){const e=document.createElement('div');e.className='floating';e.textContent=['♡','♥','ღ'][Math.floor(Math.random()*3)];e.style.left=Math.random()*100+'vw';e.style.fontSize=(14+Math.random()*22)+'px';e.style.animationDuration=(7+Math.random()*7)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),15000);}
+setInterval(floatHeart,1500);
+</script>
+</body></html>
