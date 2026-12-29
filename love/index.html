@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#ffe5ef">
+<title>Для тебя ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Manrope,Arial,sans-serif;color:#743b55;background:radial-gradient(circle at 50% 20%,#fff8fb,#ffe3ee 58%,#f8c9dc);overflow-x:hidden}
+main{max-width:760px;margin:auto;padding:28px 18px 50px;text-align:center;position:relative}
+h1{font-size:clamp(28px,7vw,46px);margin:18px 0 8px;color:#bd527d}
+.sub{font-size:14px;opacity:.8;margin:0 auto 20px;max-width:520px}
+button{border:0;border-radius:999px;padding:13px 20px;background:#d96b98;color:white;font:700 14px Manrope;box-shadow:0 8px 22px #d96b9840}
+#heart{width:min(92vw,540px);height:min(92vw,540px);max-height:540px;margin:12px auto;position:relative}
+.word{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-weight:700;color:#c04d7b;text-shadow:0 1px 9px #fff;font-size:clamp(9px,2.1vw,14px);animation:glow 2.8s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.62;filter:drop-shadow(0 0 1px #fff)}to{opacity:1;filter:drop-shadow(0 0 7px #fff)}}
+.floating{position:fixed;bottom:-30px;color:#e58aad;pointer-events:none;animation:rise linear forwards;z-index:0}
+@keyframes rise{to{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 18px}
+.note{font-size:12px;opacity:.7}
+</style>
+</head>
+<body>
+<main>
+<h1>Для самой любимой ❤️</h1>
+<p class="sub">Сколько бы языков ни существовало, на каждом из них я хочу сказать тебе одно и то же.</p>
+<div class="controls"><button id="musicBtn">♫ Включить нашу музыку</button></div>
+<audio id="music" src="music.mp3" loop preload="none"></audio>
+<div id="heart" aria-label="Слова любви в форме сердца"></div>
+<p class="note">Одно чувство. Тысячи языков. И всё это — для тебя.</p>
+</main>
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+const words=[
+"Я тебя люблю","I love you","Je t’aime","Te amo","Ich liebe dich","Ti amo","愛してる","사랑해","Я кохаю тебе","Seni seviyorum",
+"Я тебя люблю","I love you","Eu te amo","أحبك","אני אוהב אותך","我爱你","我喜欢你","Я тебя люблю","Ik hou van jou","Kocham cię",
+"愛してる","Mahal kita","Я тебя люблю","Te quiero","Aš tave myliu","Jeg elsker deg","Jag älskar dig","Σ’ αγαπώ","Я тебя люблю",
+"Minä rakastan sinua"," אני אוהב אותך","Я тебя люблю","Обичам те","Volim te","Я тебя люблю","אני אוהבת אותך","Я тебя люблю"
+];
+const holder=document.getElementById('heart');
+function insideHeart(x,y){const X=x*2-1,Y=(1-y)*2-1;return Math.pow(X*X+Y*Y-1,3)-X*X*Math.pow(Y,3)<=0;}
+let points=[];
+for(let y=0.12;y<0.92;y+=0.038){for(let x=0.08;x<0.92;x+=0.026){if(insideHeart(x,y))points.push([x,y]);}}
+points.sort((a,b)=>a[1]-b[1]);
+points.forEach((p,i)=>{const s=document.createElement('span');s.className='word';s.textContent=words[i%words.length];s.style.left=(p[0]*100)+'%';s.style.top=(p[1]*100)+'%';s.style.animationDelay=(i%17)*.09+'s';holder.appendChild(s);});
+const audio=document.getElementById('music'),btn=document.getElementById('musicBtn');
+btn.addEventListener('click',async()=>{try{if(audio.paused){await audio.play();btn.textContent='Ⅱ Поставить музыку на паузу';}else{audio.pause();btn.textContent='♫ Включить нашу музыку';}}catch(e){btn.textContent='Не удалось включить музыку';}});
+function floatHeart(){const e=document.createElement('div');e.className='floating';e.textContent=['♡','♥','ღ'][Math.floor(Math.random()*3)];e.style.left=Math.random()*100+'vw';e.style.fontSize=(14+Math.random()*22)+'px';e.style.animationDuration=(7+Math.random()*7)+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),15000);}
+setInterval(floatHeart,850);
+</script>
+</body></html>
